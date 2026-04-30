@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base de Datos Geológica - Búsqueda de Piedras y Moluscos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Base de Datos Geológica</h1>
+            <p>Busca piedras, minerales y moluscos fósiles</p>
+        </header>
+
+        <main>
+            <!-- Sección de búsqueda -->
+            <section class="search-section">
+                <div class="search-header">
+                    <h2>Búsqueda</h2>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <button id="openCreateBtn" class="btn-imprimir-principal" title="Crear registro">
+                            ➕ Crear Registro
+                        </button>
+                        <button id="btnPrincipal" class="btn-imprimir-principal" title="Imprimir ficha seleccionada" style="display: none;">
+                            📄 Imprimir Ficha
+                        </button>
+                    </div>
+                </div>
+                <form id="searchForm" class="search-form">
+                    <div class="form-group">
+                        <label for="searchName">Nombre del espécimen:</label>
+                        <input 
+                            type="text" 
+                            id="searchName" 
+                            placeholder="Ej: Cuarzo, Amatista, Ammonites..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="searchType">Tipo:</label>
+                        <select id="searchType">
+                            <option value="">-- Todos los tipos --</option>
+                            <option value="Piedra">Piedra</option>
+                            <option value="Mineral">Mineral</option>
+                            <option value="Molusco">Molusco</option>
+                            <option value="Fósil">Fósil</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sortingOption">Ordenar por:</label>
+                        <select id="sortingOption">
+                            <option value="nombre">Nombre (A-Z)</option>
+                            <option value="nombre-desc">Nombre (Z-A)</option>
+                            <option value="tipo">Tipo</option>
+                            <option value="reciente">Más reciente</option>
+                            <option value="antiguo">Más antiguo</option>
+                        </select>
+                    </div>
+
+                    <button type="reset" class="btn-reset">🔄 Limpiar</button>
+                </form>
+            </section>
+
+            <!-- Contenedor de resultados y detalles -->
+            <section class="main-content">
+                <!-- Sección de resultados -->
+                <section class="results-section">
+                    <div class="results-header">
+                        <h2>Resultados</h2>
+                        <button id="toggleView" class="btn-view-toggle" title="Cambiar visualización">
+                            📊 Vista Tabla
+                        </button>
+                    </div>
+                    <div id="resultsContainer" class="results-container">
+                        <p class="info-message">Ingresa los parámetros de búsqueda</p>
+                    </div>
+                </section>
+
+                <!-- Sección de detalles (derecha) -->
+                <aside class="details-section" id="detailsSection" style="display: none;">
+                    <div class="details-header">
+                        <h3>Información Detallada</h3>
+                        <button class="btn-close-details" id="closeDetails">✕</button>
+                    </div>
+                    <div class="details-content">
+                        <div class="detail-image" id="detailImage">🔷</div>
+                        <h2 id="detailName">Nombre</h2>
+                        <p class="detail-type" id="detailType">Tipo</p>
+                        
+                        <div class="detail-section">
+                            <h4>Descripción</h4>
+                            <p id="detailDescription">Sin descripción</p>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>Características Especiales</h4>
+                            <ul id="detailCharacteristics" class="characteristics-detail-list">
+                                <li>Cargando...</li>
+                            </ul>
+                        </div>
+
+                        <div class="detail-actions">
+                            <button class="btn-edit-detail" id="editDetailBtn">✏️ Editar</button>
+                            <button class="btn-delete-detail" id="deleteDetailBtn">🗑️ Eliminar</button>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Base de Datos Geológica - Proyecto Electiva Tecnológica I</p>
+        </footer>
+    </div>
+
+    <!-- Modal para editar -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Editar Registro</h2>
+            <form id="editForm" class="edit-form">
+                <input type="hidden" id="editId">
+                
+                <div class="form-group">
+                    <label for="editNombre">Nombre:</label>
+                    <input type="text" id="editNombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTipo">Tipo:</label>
+                    <select id="editTipo" required>
+                        <option value="Piedra">Piedra</option>
+                        <option value="Mineral">Mineral</option>
+                        <option value="Molusco">Molusco</option>
+                        <option value="Fósil">Fósil</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescripcion">Descripción:</label>
+                    <textarea id="editDescripcion" rows="4" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="editImagen">Imagen (emoji o URL):</label>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="text" id="editImagen" placeholder="Emoji o URL de imagen (https://...)" style="flex:1;" required>
+                        <button type="button" id="extractImageBtn" class="btn-reset">Extraer</button>
+                    </div>
+                    <div id="editImagePreview" style="margin-top:10px;">
+                        <!-- Previsualización de la imagen o emoji -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editCaracteristicas">Características (una por línea):</label>
+                    <textarea id="editCaracteristicas" rows="4" required></textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn-save">Guardar cambios</button>
+                    <button type="button" class="btn-cancel" id="cancelEdit">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+<script type="module" src="scripts.js"></script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyDanK18_exa_GbMc2vWnwFrMGSR-Dw1gDI",
+    authDomain: "proyecto-geologia.firebaseapp.com",
+    projectId: "proyecto-geologia",
+    storageBucket: "proyecto-geologia.firebasestorage.app",
+    messagingSenderId: "1041014004819",
+    appId: "1:1041014004819:web:fc5e0cfb38aea4d33b7aa6",
+    measurementId: "G-PEZ7N7Q9Y5"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  console.log(analytics);
+  
+</script>
+</html>
